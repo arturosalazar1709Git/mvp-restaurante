@@ -1,0 +1,244 @@
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f3f6f9;
+  color: #333;
+}
+
+.App {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 1rem 2rem;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+  text-align: center;
+  color: #0055aa;
+}
+
+.form-box {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+textarea {
+  width: 100%;
+  padding: 0.8rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  resize: vertical;
+}
+
+select {
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+
+button {
+  padding: 0.7rem 1.5rem;
+  background-color: #0055aa;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+button:hover {
+  background-color: #004088;
+}
+
+button:disabled {
+  background-color: #a0bcd1;
+  cursor: not-allowed;
+}
+
+.respuesta-box {
+  margin-top: 2rem;
+  background-color: #f0f6ff;
+  border: 1px solid #ccddee;
+  padding: 1rem;
+  border-radius: 8px;
+}
+
+.respuesta-box p {
+  white-space: pre-wrap;
+}
+
+.historial-box {
+  margin-top: 2rem;
+  background-color: #fffdf0;
+  border: 1px solid #ddd2a0;
+  padding: 1rem;
+  border-radius: 8px;
+}
+
+.historial-box ul {
+  list-style: none;
+  padding: 0;
+}
+
+.historial-box li {
+  margin-bottom: 1rem;
+  border-bottom: 1px dashed #ccc;
+  padding-bottom: 0.5rem;
+}
+
+.error-msg {
+  color: #cc0000;
+  font-weight: bold;
+}
+
+.quick-actions {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 10px 0;
+}
+
+.quick-actions button {
+  color: #333;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background: #f5f5f5;
+  cursor: pointer;
+}
+
+.quick-actions button:hover {
+  background: #eaeaea;
+}
+
+.date-picker button {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.chat-container {
+    max-width: 480px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.reserva-card {
+  background: #f8fbff;
+  border: 1px solid #cfe0f5;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.reserva-card h4 {
+  margin: 0 0 6px 0;
+  color: #0055aa;
+}
+
+.reserva-card p {
+  margin: 2px 0;
+}
+
+.reserva-card .confirmacion {
+  margin-top: 6px;
+  font-weight: bold;
+}
+
+.menu-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 8px;
+}
+
+.mensaje {
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 16px;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.mensaje.user {
+  background-color: #daf1ff;
+  color: #003a5d;
+  margin-left: auto;      /* 👈 se alinea a la derecha */
+  text-align: right;
+}
+
+.mensaje.bot {
+  background-color: #f1f1f1;
+  color: #333;
+  margin-right: auto;     /* 👈 se alinea a la izquierda */
+}
+
+/*.menu-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+}*/
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.menu-item img {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.menu-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-nombre {
+  font-weight: 600;
+}
+
+.menu-precio {
+  font-size: 0.9em;
+  color: #555;
+}
+
+.app-background {
+  min-height: 100vh;
+  background-color: #0b2a4a; /* azul oscuro */
+  padding: 20px;
+}
+
+.menu-item.clickable {
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.menu-item.clickable:hover {
+  background-color: #f3f6fa;
+}
+
+.botones-opciones button {
+  margin: 6px 6px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  background-color: #388e3c;
+  color: white;
+  cursor: pointer;
+}

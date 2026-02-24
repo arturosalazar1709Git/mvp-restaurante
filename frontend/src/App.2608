@@ -1,0 +1,141 @@
+// ✅ Actualizado 2025-07-14: Agregado feedback visual al botón "Copiar texto"
+
+import React, { useState } from "react";
+import axios from "axios";
+
+function App() {
+  const [pregunta, setPregunta] = useState("");
+  const [respuesta, setRespuesta] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [chunkSize, setChunkSize] = useState(512);
+  const [chunkOverlap, setChunkOverlap] = useState(50);
+  const [modoRespuesta, setModoRespuesta] = useState("analitico");
+  const [topK, setTopK] = useState(10);
+  const [plantilla, setPlantilla] = useState("analitico_general");
+  //const [fuente, setFuente] = useState([]);
+  const [copiado, setCopiado] = useState(false); // ✅ Estado para feedback de copia
+  const [prompt, setPrompt] = useState("");
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.post("http://localhost:5000/query_custom", {
+        pregunta,
+        chunk_size: chunkSize,
+        chunk_overlap: chunkOverlap,
+        modo_respuesta: modoRespuesta,
+        similarity_top_k: topK,
+        plantilla_formato: plantilla,
+      });
+      setRespuesta(response.data.respuesta);
+      //setFuente(response.data.fuente);
+      setPrompt(response.data.prompt);
+    } catch (error) {
+      setRespuesta("❌ Error al procesar la consulta.");
+    }
+    setLoading(false);
+  };
+
+  const copiarRespuesta = () => {
+    navigator.clipboard.writeText(respuesta);
+    setCopiado(true);
+    setTimeout(() => setCopiado(false), 2000);
+  };
+
+  return (
+    <div style={{ padding: 20, fontFamily: "Arial" }}>
+      <h1>⚖️ Asistente Legal</h1>
+
+      <textarea
+        rows="4"
+        style={{ width: "100%", marginBottom: 10 }}
+        placeholder="Tu consulta legal"
+        value={pregunta}
+        onChange={(e) => setPregunta(e.target.value)}
+      />
+
+      <div style={{ marginBottom: 10 }}>
+        <label>Chunk size: </label>
+        <input type="number" value={chunkSize} onChange={(e) => setChunkSize(parseInt(e.target.value))} />
+        <label style={{ marginLeft: 10 }}>Overlap: </label>
+        <input type="number" value={chunkOverlap} onChange={(e) => setChunkOverlap(parseInt(e.target.value))} />
+        <label style={{ marginLeft: 10 }}>Top_k: </label>
+        <input type="number" value={topK} onChange={(e) => setTopK(parseInt(e.target.value))} />
+      </div>
+
+      <div style={{ marginBottom: 10 }}>
+        <label>Modo de respuesta: </label>
+        <select value={modoRespuesta} onChange={(e) => setModoRespuesta(e.target.value)}>
+          <option value="analitico">Analítico</option>
+          <option value="compact">Compacto</option>
+          <option value="refine">Refinado</option>
+          <option value="tree">Jerárquico</option>
+          <option value="default">Libre</option>
+        </select>
+
+        {modoRespuesta === "analitico" && (
+          <>
+            <label style={{ marginLeft: 10 }}>Formato: </label>
+            <select value={plantilla} onChange={(e) => setPlantilla(e.target.value)}>
+              <option value="analitico_general">Análisis general (5 puntos)</option>
+              <option value="rol_persona">Rol de una persona</option>
+              <option value="medida_coercitiva">Medida judicial</option>
+              <option value="resumen_juridico">Resumen jurídico</option>
+              <option value="formato_libre">Formato libre</option>
+            </select>
+          </>
+        )}
+      </div>
+
+      <button onClick={handleSubmit} disabled={loading}>
+        {loading ? "Consultando..." : "Consultar"}
+      </button>
+
+      {respuesta && (
+        <div style={{ marginTop: 20, position: "relative" }}>
+          <h3>📘 Respuesta:</h3>
+          <pre style={{ whiteSpace: "pre-wrap", background: "#f9f9f9", padding: "1rem", borderRadius: "8px" }}>
+            {respuesta}
+          </pre>
+          <button
+            onClick={copiarRespuesta}
+            style={{
+              position: "absolute",
+              top: 0,
+              right: 0,
+              background: copiado ? "#28a745" : "#007bff",
+              color: "white",
+              border: "none",
+              padding: "6px 10px",
+              borderRadius: "4px",
+              cursor: "pointer",
+            }}
+          >
+            {copiado ? "✅ ¡Copiado!" : "📋 Copiar texto"}
+          </button>
+        </div>
+      )}
+      
+      {prompt && (
+        <div style={{ marginTop: 30 }}>
+          <h3>🧾 Prompt usado:</h3>
+          <pre style={{ background: "#fff8e1", padding: "1rem", borderRadius: "8px" }}>{prompt}</pre>
+        </div>
+      )}
+
+      {/*fuente.length > 0 && (
+        <div style={{ marginTop: 30 }}>
+          <h3>📎 Fragmentos usados:</h3>
+          {fuente.map((f, idx) => (
+            <div key={idx} style={{ marginBottom: 10, padding: 10, background: "#f0f0f0" }}>
+              <small>Score: {f.score.toFixed(3)}</small>
+              <p>{f.texto}</p>
+            </div>
+          ))}
+        </div>
+      )*/}
+    </div>
+  );
+}
+
+export default App;

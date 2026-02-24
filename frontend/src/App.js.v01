@@ -1,0 +1,266 @@
+import { useState } from "react";
+import "./App.css";
+
+function App() {
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [fechaSeleccionada, setFechaSeleccionada] = useState("");
+  const seleccionarPlato = (nombrePlato) => {
+    enviarMensajeConTexto(nombrePlato);
+  };
+
+  const [mensajes, setMensajes] = useState([
+    {
+      autor: "bot",
+      texto: "Hola 👋 Soy el asistente del restaurante. ¿Deseas reservar una mesa o ver el menú?"
+    }
+  ]);
+
+  const extraerDato = (texto, regex) => {
+    const match = texto.match(regex);
+    return match ? match[1] : "";
+  };
+
+ 
+  const enviarMensaje = async () => {
+    if (!input.trim()) return;
+
+    const nuevoMensaje = { autor: "user", texto: input };
+    setMensajes((prev) => [...prev, nuevoMensaje]);
+    setInput("");
+    setLoading(true);
+
+    try {
+      const res = await fetch("http://127.0.0.1:5000/query_custom", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Session-ID": "demo-session"
+        },
+        body: JSON.stringify({ pregunta: input })
+      });
+
+      const data = await res.json();
+      console.log("nuevo mensaje data.intencion:", data.intencion);
+
+      /*if (data.intencion === "ver_menu") {*/
+      if (data.tipo === "menu" && Array.isArray(data.items)) {
+          setMensajes((prev) => [
+            ...prev,
+            {            
+              autor: "bot",
+              tipo: "menu",             
+              texto: data.texto || data.mensaje || data.respuesta || "",
+              items: data.items
+            }   
+          ]);       
+        } else {
+            setMensajes((prev) => [
+              ...prev,
+             {
+                autor: "bot",                
+                texto: data.texto || data.respuesta || ""                
+              }
+
+            ]);
+        }
+    } 
+    catch (error) {
+      setMensajes((prev) => [
+        ...prev,
+        { autor: "bot", texto: "❌ Error al conectar con el servidor." }
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const enviarTextoDirecto = (texto) => {
+    setInput("");
+    enviarMensajeConTexto(texto);
+  };
+
+  const enviarMensajeConTexto = async (texto) => {
+    const nuevoMensaje = { autor: "user", texto };
+    setMensajes((prev) => [...prev, nuevoMensaje]);
+    setLoading(true);
+
+    try {
+      const res = await fetch("http://127.0.0.1:5000/query_custom", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Session-ID": "demo-session"
+        },
+        body: JSON.stringify({ pregunta: texto })
+      });
+
+    const data = await res.json();
+    
+    /*if (data.intencion === "ver_menu") {*/
+    if (data.tipo === "menu" && Array.isArray(data.items)) {
+      setMensajes((prev) => [
+        ...prev,
+      {
+        autor: "bot",
+        tipo: "menu",        
+        texto: data.texto || data.mensaje || "",
+        items: data.items
+      }
+    ]);
+    } else {
+        setMensajes((prev) => [
+        ...prev,
+        { autor: "bot", 
+          texto: data.texto || data.respuesta || ""
+        }
+      ]);
+    }
+
+    } catch (error) {
+        setMensajes((prev) => [
+      ...prev,
+      { autor: "bot", texto: "❌ Error al conectar con el servidor." }
+    ]);
+
+    }
+      finally {
+    setLoading(false);
+  }
+  };
+
+
+  return (
+  <div className="app-background">
+    <div className="chat-container">
+      <div className="chat-box">
+        <div className="chat-header">🍽️ Chatbot Restaurante (MVP)</div>
+
+        <div className="chat-body">
+          {mensajes.map((m, i) => (
+          <div key={i}>
+
+            {m.tipo === "menu" ? (
+              <>
+                {/* MENÚ (imagenes) */}
+                <div className="menu-card">
+                  {Array.isArray(m.items) &&
+                    m.items.map((p, idx) => (
+                      <div
+                        key={`${p.nombre}-${idx}`}
+                        className="menu-item clickable"
+                        onClick={() => seleccionarPlato(p.nombre)}
+                      >
+                        <img
+                          src={`http://127.0.0.1:5000${p.imagen || "/images/default.jpg"}`}
+                          alt={p.nombre}
+                        />
+
+                        <div className="menu-info">
+                          <div className="menu-nombre">{p.nombre}</div>
+                          <div className="menu-precio">S/ {p.precio.toFixed(2)}</div>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+
+                {/* TEXTO DE AYUDA (debajo del menú) */}
+                {m.texto && (
+                  <div
+                    className="mensaje bot"
+                    style={{ marginTop: "10px", whiteSpace: "pre-line" }}
+                  >
+                    {m.texto}
+                  </div>
+                )}
+              </>
+            ) : (           
+            <>
+            {m.autor === "bot" &&
+               typeof m.texto === "string" &&
+               /Reserva registrada:/i.test(m.texto) ? (
+                <div className="reserva-card">
+                  <h4>📋 Resumen de la reserva</h4>
+                    <p>
+                    <strong>👥 Personas:</strong>{" "}
+                    {extraerDato(m.texto, /Personas:\s*(\d+)/i)}
+                  </p>
+                  <p>
+                    <strong>📅 Fecha:</strong>{" "}
+                    {extraerDato(m.texto, /Fecha:\s*([\d-]+)/i)}
+                  </p>
+                  <p>
+                    <strong>⏰ Hora:</strong>{" "}
+                    {extraerDato(m.texto, /Hora:\s*([^\n]+)/i)}
+                  </p>
+
+
+                  <p className="confirmacion">¿Deseas confirmar la reserva?</p>
+                </div>
+            ) : (
+                <div className={`mensaje ${m.autor === "user" ? "user" : "bot"}`}
+                style={{ whiteSpace: "pre-line" }}
+                >
+                  {m.texto}
+                </div>
+            )}
+             
+            
+            {/* 👇 BOTONES 1 / 2 */}
+            {m.autor === "bot" &&
+              typeof m.texto === "string" &&
+              m.texto.includes("¿Deseas reservar una mesa") && (
+              <div className="quick-actions">
+                <button onClick={() => enviarTextoDirecto("quiero reservar una mesa")}>
+                  1️⃣ Reservar mesa
+                </button>
+                <button onClick={() => enviarTextoDirecto("menu")}>
+                  2️⃣ Ver menú
+                </button>
+              </div>
+            )}
+
+            {m.autor === "bot" &&
+              typeof m.texto === "string" &&
+             /fecha.*reserva|para qué fecha/i.test(m.texto) && (
+              <div className="date-picker">
+                <input
+                  type="date"
+                  value={fechaSeleccionada}
+                  onChange={(e) => setFechaSeleccionada(e.target.value)}
+                />
+                <button
+                  onClick={() => {
+                    enviarTextoDirecto(fechaSeleccionada);
+                    setFechaSeleccionada("");
+                  }}
+                  disabled={!fechaSeleccionada}
+                >
+                  Confirmar fecha
+                </button>
+              </div>
+            )}
+            </>
+            )}
+          </div>
+          ))}
+          {loading && <div className="typing">Escribiendo...</div>}
+        </div>
+
+        <div className="chat-footer">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && enviarMensaje()}
+            placeholder="Escribe tu mensaje..."
+          />
+          <button onClick={enviarMensaje}>Enviar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  );
+
+}
+
+export default App;
